@@ -61,4 +61,26 @@
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
   window.addEventListener('focus', wake);
+
+  // Teclado fechou (ex.: senha errada): o navegador tinha empurrado a página
+  // para cima para mostrar o campo e deixava uma faixa branca no lugar do
+  // teclado. Volta a página para o lugar e refaz o desenho do app.
+  var vv = window.visualViewport;
+  if (vv) {
+    var lastHeight = vv.height;
+    vv.addEventListener('resize', function () {
+      var h = vv.height, closed = h > lastHeight + 80;
+      lastHeight = h;
+      if (!closed) return;
+      [60, 300].forEach(function (ms) {
+        setTimeout(function () {
+          if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+          var se = document.scrollingElement;
+          if (se && se.scrollTop) se.scrollTop = 0;
+          window.dispatchEvent(new Event('resize'));
+          if (window.ritaDesenhar) window.ritaDesenhar();
+        }, ms);
+      });
+    });
+  }
 })();
