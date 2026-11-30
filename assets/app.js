@@ -139,6 +139,11 @@
       }).join('');
     }
 
+    // "Hidratação com queratina" -> "hidratacao_com_queratina"
+    function chave(s) {
+      return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    }
+
     /* ---------- serviços ---------- */
     var cards = $('#cards');
     cards.innerHTML = CATS.map(function (c) {
@@ -171,11 +176,25 @@
     panels.innerHTML = CATS.map(function (c, k) {
       return '<div class="price reveal" role="tabpanel" id="p-' + c.id + '" aria-labelledby="t-' + c.id + '"' + (k ? ' hidden' : '') + '><h3>' + c.nome + '</h3><ul>' +
         c.items.map(function (i) {
-          return '<li><span><a class="serv" href="' + agendar(i[0]) + '">' + i[0] + '</a></span><i></i><b>' + i[1] + '</b>' +
+          return '<li><span><a class="serv" href="' + agendar(i[0]) + '">' + i[0] + '</a></span><i></i><b data-preco="' + chave(i[0]) + '">' + i[1] + '</b>' +
             (i[2] ? '<a class="wa-item" target="_blank" rel="noopener" href="' + wa(i[2]) + '" aria-label="Agendar ' + i[0] + ' pelo WhatsApp">' + icon('wa') + '</a>' : '') + '</li>';
         }).join('') +
         '</ul><a class="btn ghost sm" href="/agendar?categoria=' + c.id + '">Agendar ' + c.nome.split(' ')[0].toLowerCase() + '</a></div>';
     }).join('');
+    // Preços atualizados pela Rita no painel do app (mesma fonte do /agendar).
+    // Se a internet falhar, continuam os valores escritos acima.
+    fetch('https://firestore.googleapis.com/v1/projects/meiresalao/databases/(default)/documents/config_precos')
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) {
+        (j.documents || []).forEach(function (d) {
+          var f = d.fields || {};
+          Object.keys(f).forEach(function (k) {
+            var v = f[k].stringValue;
+            if (!v || v.length > 60) return;
+            $$('[data-preco="' + chave(k) + '"]').forEach(function (b) { b.textContent = v; });
+          });
+        });
+      }).catch(function () {});
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest('[role=tab]'); if (!b) return;
       $$('[role=tab]', tabs).forEach(function (t) { t.setAttribute('aria-selected', t === b); });

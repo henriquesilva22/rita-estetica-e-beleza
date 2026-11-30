@@ -132,7 +132,9 @@ h2 em{font-style:italic;color:var(--accent)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .tags li{font-size:12.5px;color:var(--accent);background:#f9eef0;padding:4px 10px;border-radius:99px}
 .from{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
-.tags a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;min-height:28px}
+.tags{gap:8px}
+.tags a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;min-height:36px;padding:0 4px}
+.from .link{display:inline-flex;align-items:center;min-height:44px}
 .tags li:has(a){background:#e9f6ee;transition:background .2s}.tags li:has(a) a{color:var(--wa-dark)}.tags li:has(a):hover{background:#d3eedd}
 .from .link{align-self:center;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-underline-offset:4px}
 .price li{align-items:center}
@@ -142,8 +144,11 @@ h2 em{font-style:italic;color:var(--accent)}
 .from strong{font:500 26px/1 var(--display)}
 .from .btn{min-height:44px;padding:0 16px;font-size:11.5px;letter-spacing:.08em}
 .dots{display:flex;justify-content:center;gap:7px;margin-top:4px}
-.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
-.dots button.on{background:var(--accent);width:22px}
+/* bolinha pequena, área de toque de 44px */
+.dots{gap:0}
+.dots button{position:relative;width:28px;height:44px;padding:0;border:0;background:none}
+.dots button:before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:99px;background:var(--line);transition:width .25s,margin .25s,background .25s}
+.dots button.on:before{background:var(--accent);width:22px;margin-left:-11px}
 @media(min-width:640px){
   .cards{display:grid;grid-template-columns:repeat(2,1fr);overflow:visible;margin-inline:0;padding-inline:0;gap:22px}
   .card{flex:none}
@@ -365,3 +370,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.bar{gap:8px}.logo img{height:32px}}
 .instalar-ajuda .btn{margin-top:12px;min-height:44px}
 [data-instalar]:disabled{opacity:.7}
+
+/* área de toque mínima para links de texto (celular) */
+.price li .serv{display:inline-block;padding:10px 0}
+.footer nav a,#maps-link{display:inline-block;padding:11px 2px}
