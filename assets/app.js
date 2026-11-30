@@ -144,6 +144,15 @@
       return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
 
+    // Código de cada serviço no app (config_precos usa esses códigos).
+    // Nome no site -> código no app; quem não está aqui usa o próprio nome.
+    var PRECO_ID = {
+      botox_capilar: 'botox', hidratacao_com_queratina: 'hidrat', pe_e_mao: 'unhas',
+      design_com_henna: 'henna', remocao_simples: 'remocao', sobrancelha_definitiva: 'definitiva',
+      limpeza_de_pele: 'limpeza', depilacao: 'depil', maquiagem: 'maq'
+    };
+    function precoId(nome) { var k = chave(nome); return PRECO_ID[k] || k; }
+
     /* ---------- serviços ---------- */
     var cards = $('#cards');
     cards.innerHTML = CATS.map(function (c) {
@@ -176,7 +185,7 @@
     panels.innerHTML = CATS.map(function (c, k) {
       return '<div class="price reveal" role="tabpanel" id="p-' + c.id + '" aria-labelledby="t-' + c.id + '"' + (k ? ' hidden' : '') + '><h3>' + c.nome + '</h3><ul>' +
         c.items.map(function (i) {
-          return '<li><span><a class="serv" href="' + agendar(i[0]) + '">' + i[0] + '</a></span><i></i><b data-preco="' + chave(i[0]) + '">' + i[1] + '</b>' +
+          return '<li><span><a class="serv" href="' + agendar(i[0]) + '">' + i[0] + '</a></span><i></i><b data-preco="' + precoId(i[0]) + '">' + i[1] + '</b>' +
             (i[2] ? '<a class="wa-item" target="_blank" rel="noopener" href="' + wa(i[2]) + '" aria-label="Agendar ' + i[0] + ' pelo WhatsApp">' + icon('wa') + '</a>' : '') + '</li>';
         }).join('') +
         '</ul><a class="btn ghost sm" href="/agendar?categoria=' + c.id + '">Agendar ' + c.nome.split(' ')[0].toLowerCase() + '</a></div>';
