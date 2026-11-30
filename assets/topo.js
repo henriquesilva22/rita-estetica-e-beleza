@@ -22,11 +22,29 @@
   /* ---------- "Entrar" vira "Minha conta" para quem já entrou ----------
      Só lê, neste aparelho, a sessão que o agendamento guardou. */
   var account = document.querySelectorAll('[data-conta]');
-  function markLoggedIn() {
+  function setAccount(text, href, extra) {
     account.forEach(function (a) {
-      a.textContent = 'Minha conta';
-      a.href = '/agendar?tab=pedidos';
+      a.textContent = text;
+      // No celular pequeno o resto do texto some (CSS .longo) para caber o logo
+      if (extra) {
+        var s = document.createElement('span');
+        s.className = 'longo';
+        s.textContent = extra;
+        a.appendChild(s);
+        a.setAttribute('aria-label', text + ' ' + extra);
+      }
+      a.href = href;
     });
+  }
+  function markLoggedIn(user) {
+    setAccount('Minha conta', '/agendar?tab=pedidos');
+    // Administradora? As regras deixam cada conta ler só o próprio registro.
+    var t = user.stsTokenManager || {};
+    if (!t.accessToken || !(t.expirationTime > Date.now())) return;
+    fetch('https://firestore.googleapis.com/v1/projects/meiresalao/databases/(default)/documents/admins/' +
+      encodeURIComponent(user.uid), { headers: { Authorization: 'Bearer ' + t.accessToken } })
+      .then(function (r) { if (r.ok) setAccount('Painel', '/agendar?painel=1', 'de agendamento'); })
+      .catch(function () {});
   }
   if (account.length && window.indexedDB && indexedDB.databases) {
     // databases() antes de open(): abrir criaria um banco vazio e atrapalharia o login
@@ -40,7 +58,7 @@
         all.onsuccess = function () {
           var user = all.result.map(function (r) { return r.value; })
             .find(function (v) { return v && v.uid && !v.isAnonymous; });
-          if (user) markLoggedIn();
+          if (user) markLoggedIn(user);
           db.close();
         };
         all.onerror = function () { db.close(); };

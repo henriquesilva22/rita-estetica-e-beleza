@@ -374,3 +374,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 /* área de toque mínima para links de texto (celular) */
 .price li .serv{display:inline-block;padding:10px 0}
 .footer nav a,#maps-link{display:inline-block;padding:11px 2px}
+
+/* topo: o logo nunca encolhe; em celular pequeno "Painel de agendamento" vira "Painel" */
+.bar .logo{flex:none}
+[data-conta]{gap:.3em}
+@media(max-width:479px){.longo{display:none}}
